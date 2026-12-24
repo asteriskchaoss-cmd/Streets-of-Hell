@@ -134,31 +134,15 @@ function bfs(c0,r0){const d=Array.from({length:H},()=>Array(W).fill(-1)),q=[[c0,
 function carve(c0,r0,w,h,t,seal){if(seal)for(let r=r0-1;r<=r0+h;r++)for(let c=c0-1;c<=c0+w;c++)G[r][c]='#';for(let r=r0;r<r0+h;r++)for(let c=c0;c<c0+w;c++)G[r][c]=t;if(seal){const ds=[];for(let c=c0;c<c0+w;c++)ds.push([c,r0-1,0,-1],[c,r0+h,0,1]);for(let r=r0;r<r0+h;r++)ds.push([c0-1,r,-1,0],[c0+w,r,1,0]);ds.sort(()=>Math.random()-.5);for(const[c,r,a,b]of ds){const o1=G[r+b]&&G[r+b][c+a],o2=G[r+2*b]&&G[r+2*b][c+2*a];if(o1==='.'){G[r][c]='s';break}if(o1==='#'&&o2==='.'&&r+b>0&&c+a>0&&r+b<H-1&&c+a<W-1){G[r+b][c+a]='.';G[r][c]='s';break}}}}
 function genMap(k){G=Array.from({length:H},()=>Array(W).fill('#'));const cw=(W-1)/2,ch=(H-1)/2,vis=Array.from({length:ch},()=>Array(cw).fill(0)),st=[[0,0]];vis[0][0]=1;G[1][1]='.';
 while(st.length){const[cx,cy]=st[st.length-1],nb=[[1,0],[-1,0],[0,1],[0,-1]].filter(([a,b])=>vis[cy+b]&&vis[cy+b][cx+a]===0).sort(()=>Math.random()-.5);if(!nb.length){st.pop();continue}const[a,b]=nb[0];vis[cy+b][cx+a]=1;G[cy*2+1+b][cx*2+1+a]='.';G[cy*2+1+2*b][cx*2+1+2*a]='.';st.push([cx+a,cy+b])}
-// Extra openings create loops, side routes and less corridor-like layouts.
-const loopLimit=k==='corr'?7:(k==='main'||k==='up'?24:18);let n=0;
-for(let i=0;i<900&&n<loopLimit;i++){
- const x=1+Math.random()*(W-2)|0,y=1+Math.random()*(H-2)|0;
- if((x+y)%2&&G[y][x]==='#'&&((G[y][x-1]==='.'&&G[y][x+1]==='.')||(G[y-1][x]==='.'&&G[y+1][x]==='.'))){G[y][x]='.';n++}
-}
+let n=0;const lim=k==='corr'?12:k==='maze2'?24:58;for(let i=0;i<1800&&n<lim;i++){const x=1+Math.random()*(W-2)|0,y=1+Math.random()*(H-2)|0;if((x+y)%2&&G[y][x]==='#'&&((G[y][x-1]==='.'&&G[y][x+1]==='.')||(G[y-1][x]==='.'&&G[y+1][x]==='.'))){G[y][x]='.';n++}}
 if(k==='main'){carve(11,10,7,5,'F');carve(2,16,5,5,'R');carve(22,16,5,5,'R',1);carve(4,3,5,5,'R',1)}
 if(k==='up'){carve(3,3,5,5,'T');carve(11,10,7,5,'T');carve(21,15,5,5,'T');carve(3,16,5,5,'T',1)}
 const big=k==='main'||k==='up',sd=big?[14,12]:[1,1],dist=bfs(sd[0],sd[1]);for(let r=0;r<H;r++)for(let c=0;c<W;c++)if(pas(c,r)&&dist[r][c]<0)G[r][c]='#';
 ST=[1,1];if(big){let best=0;for(let r=0;r<H;r++)for(let c=0;c<W;c++)if(G[r][c]==='.'&&dist[r][c]>best){best=dist[r][c];ST=[c,r]}}
 const DE=[];for(let r=1;r<H-1;r++)for(let c=1;c<W-1;c++)if(G[r][c]==='.'&&!(c===ST[0]&&r===ST[1])){const o=[[1,0],[-1,0],[0,1],[0,-1]].filter(([a,b])=>pas(c+a,r+b));if(o.length===1)DE.push({c,r,a:o[0][0],b:o[0][1],d:dist[r][c]})}
 DE.sort((x,y)=>y.d-x.d);SP={};const mark=(e,ch)=>{G[e.r][e.c]=ch;return[e.c+e.a,e.r+e.b]};
-if(k==='main'){
- const u=DE.shift(),dd=DE.shift();
- if(u)SP.U=mark(u,'U');
- if(dd){const w=[[1,0],[-1,0],[0,1],[0,-1]].map(([a,b])=>[dd.c+a,dd.r+b]).filter(([x,y])=>!(x===dd.c+dd.a&&y===dd.r+dd.b)&&x>0&&y>0&&x<W-1&&y<H-1&&G[y][x]==='#')[0];if(w){G[w[1]][w[0]]='D';SP.Dt=w;SP.D=[dd.c,dd.r]}}
- // Additional stair mouths share the same safe landing on the upper level.
- for(let i=0;i<2&&DE.length;i++)mark(DE.shift(),'U');
- }
- else if(DE.length){
- const e=DE.shift();SP.N=mark(e,k==='maze2'?'X':'N');
- // Matching upper-level stair mouths return to the main-level landing.
- if(k==='up')for(let i=0;i<2&&DE.length;i++)mark(DE.shift(),'N');
- }
-}
+if(k==='main'){const u=DE.shift(),dd=DE.shift();if(u)SP.U=mark(u,'U');if(dd){const w=[[1,0],[-1,0],[0,1],[0,-1]].map(([a,b])=>[dd.c+a,dd.r+b]).filter(([x,y])=>!(x===dd.c+dd.a&&y===dd.r+dd.b)&&x>0&&y>0&&x<W-1&&y<H-1&&G[y][x]==='#')[0];if(w){G[w[1]][w[0]]='D';SP.Dt=w;SP.D=[dd.c,dd.r]}}}
+else if(DE.length){const e=DE.shift();SP.N=mark(e,k==='maze2'?'X':'N')}}
 const IMG={};function lim(f,cb){let i=IMG[f];if(!i){i=IMG[f]=new Image();i.src=f}i.complete&&i.naturalWidth?cb(i):i.addEventListener('load',()=>cb(i))}
 function tx(w,f){const c=document.createElement('canvas');c.width=c.height=w;f(c.getContext('2d'),w);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;return t}
 const noise=(g,w,n,a)=>{for(let i=0;i<n;i++){g.fillStyle='rgba('+(Math.random()<.5?'0,0,0,':'255,255,255,')+Math.random()*a+')';g.fillRect(Math.random()*w,Math.random()*w,2,2)}};
