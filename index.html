@@ -196,9 +196,9 @@ for(const R_ of ROOMS){const{c,r,t}=R_,x=(c+1.5)*S,z=-(r+1.5)*S;R_.x=x;R_.z=z;le
 if(t==='chess'){flat(crisp(tx(256,g=>{for(let i=0;i<64;i++){g.fillStyle=(i+(i>>3))%2?'#e8e8e4':'#050505';g.fillRect(i%8*32,(i>>3)*32,32,32)}})),3*S,x,.03,z);wall=new T.MeshBasicMaterial({color:0})}
 if(t==='bath'){flat(photo('grid'),3*S,x,.03,z);flat(photo('grate'),1.8,x,.05,z);wall=Lam({map:photo('grid')})}
 if(t==='sky'){flat(photo('pixel',3,3),3*S,x,.03,z)}
-if(t==='video'){V2=V2||Object.assign(document.createElement('video'),{src:'sala.mp4',muted:true,loop:true,playsInline:true});const v=new T.VideoTexture(V2);v.minFilter=T.LinearFilter;wall=new T.MeshBasicMaterial({map:v,color:0x999999});flat(v,3*S,x,.03,z,true)}
+if(t==='video'){wall=new T.MeshBasicMaterial({color:0x171216});flat(null,3*S,x,.03,z,true)}
 if(wall)for(let i=0;i<3;i++)for(let j=0;j<3;j++)for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]])if(!pas(c+i+a,r+j+b)){const m=new T.Mesh(new T.PlaneGeometry(S,HT),wall);m.position.set((c+i+.5+a*.495)*S,HT/2,-(r+j+.5+b*.495)*S);m.rotation.y=Math.atan2(-a,b);lvG.add(m)}}}
-function roomTick(){if(V2&&!V2.paused)V2.pause()}
+function roomTick(){}
 function buildLevel(k){lvl=k;if(k==='tunnel')LV.tunnel={G:[],ST:[0,1],SP:{}};if(LV[k]){({G,ST,SP}=LV[k])}else{genMap(k);if(k==='main')carve();if(k!=='maze2')cutDoors(k);LV[k]={G,ST,SP}}
 if(lvG){sc.remove(lvG);disp(lvG)}lvG=new T.Group();sc.add(lvG);figs=[];tvs=[];keyMesh=null;cre=null;door=null;if(k==='tunnel'){tnStart();return}
 const fl=new T.Mesh(new T.PlaneGeometry(W*S,H*S),Lam({map:crisp(floorTex())}));fl.rotation.x=-Math.PI/2;fl.position.set(W*S/2,0,-H*S/2);lvG.add(fl);
@@ -267,13 +267,12 @@ const AT={faces:[],marks:[],frags:[],sil:null,silT:25,sndT:14,walk:0,echoT:0,las
 let got=[];try{got=JSON.parse(localStorage.getItem('soh-fragments'))||[]}catch(e){}
 const PIECES=(()=>{const w=[...document.querySelectorAll('.ta-latin')].map(p=>p.textContent.trim()).join(' ').split(/\s+/),n=Math.ceil(w.length/12),o=[];for(let i=0;i<12;i++)o.push(w.slice(i*n,(i+1)*n).join(' '));return o.filter(Boolean)})();
 const TN={len:200,seed:1,g:null,at:-99,v:null,tex:null,armed:false,portal:null,lv:null};
-TN.video=()=>TN.v||(TN.v=Object.assign(document.createElement('video'),{src:'tunnel.mp4',muted:true,loop:true,playsInline:true,preload:'auto'}));
+TN.video=()=>null;
 function tnRoom(seg){let h=Math.imul(seg+1,2654435761)^TN.seed;h=Math.imul(h^h>>>15,2246822519);h=(h^h>>>13)>>>0;return seg>0&&h%100<55?{side:h&256?1:-1,deep:2+(h>>>9)%3,wide:2+(h>>>12)%3}:null}
 function tnCell(c,r){return c===0&&r>=0&&r<TN.len}
 function tnStart(){TN.seed=(Math.random()*1e9)|0;TN.at=-99;TN.g=new T.Group();lvG.add(TN.g);
-if(!TN.v){const v=TN.v=document.createElement('video');v.src='tunnel.mp4';v.muted=v.loop=v.playsInline=true;v.preload='auto'}TN.v.play().catch(()=>{});
-TN.tex=new T.VideoTexture(TN.v);TN.tex.minFilter=T.LinearFilter;TN.tex.repeat.set(1,.5);TN.tex.offset.set(0,.25);
-const geo=new T.PlaneGeometry(S,HT);TN.geo=geo;TN.vm=new T.MeshBasicMaterial({map:TN.tex});TN.fm=new T.MeshBasicMaterial({map:TN.tex,color:0x777777});
+TN.tex=null;
+const geo=new T.PlaneGeometry(S,HT);TN.geo=geo;TN.vm=new T.MeshBasicMaterial({color:0x171216});TN.fm=new T.MeshBasicMaterial({color:0x242024});
 TN.end=new T.Mesh(geo,new T.MeshBasicMaterial({color:0,fog:false}));TN.end.scale.y=S/HT;lvG.add(TN.end);TN.rib=new T.MeshBasicMaterial({color:0x050505});TN.rh=new T.BoxGeometry(S,.22,.22);TN.rv=new T.BoxGeometry(.22,HT,.22)}
 function tnDraw(pr){TN.at=pr;const g=TN.g;while(g.children.length)g.remove(g.children[0]);
 for(let r=Math.max(0,pr-9);r<=Math.min(TN.len-1,pr+11);r++)for(let c=-4;c<=4;c++){if(!tnCell(c,r))continue;const x=(c+.5)*S,z=-(r+.5)*S;
@@ -290,8 +289,8 @@ if(u.go&&(m.opacity<=0||!atClear(s.position.x,s.position.z))){lvG.remove(s);AT.s
 function tnPassage(){const s=[Math.floor(P.x/S),Math.floor(-P.z/S)],q=[s],seen={[s]:1},D4=[[1,0],[-1,0],[0,1],[0,-1]];let best=null,score=0;
 while(q.length){const[x,z]=q.shift(),nb=D4.filter(([a,b])=>pas(x+a,z+b));for(const[a,b]of nb){const n=[x+a,z+b];if(!seen[n]){seen[n]=1;q.push(n)}}
 if(nb.length===1&&G[z][x]==='.'&&Math.abs(x-s[0])+Math.abs(z-s[1])>2){const a=-nb[0][0],b=-nb[0][1];let L=1;while(L<4&&G[z-b*L]&&G[z-b*L][x-a*L]==='.')L++;if(L>score){score=L;best={x,z,a,b,L}}}}
-TN.D=best;if(!best)return;const{x,z,a,b,L}=best,v=TN.video(),tex=new T.VideoTexture(v);tex.minFilter=T.LinearFilter;tex.repeat.set(1,.5);tex.offset.set(0,.25);const geo=new T.PlaneGeometry(S,HT);
-for(let i=0;i<L;i++){const c=x-a*i,r=z-b*i,cx=(c+.5)*S,cz=-(r+.5)*S,mat=new T.MeshBasicMaterial({map:tex,transparent:true,opacity:[1,.75,.4,.15][i],depthWrite:false});
+TN.D=best;if(!best)return;const{x,z,a,b,L}=best,geo=new T.PlaneGeometry(S,HT);
+for(let i=0;i<L;i++){const c=x-a*i,r=z-b*i,cx=(c+.5)*S,cz=-(r+.5)*S,mat=new T.MeshBasicMaterial({color:0x21171c,transparent:true,opacity:[1,.75,.4,.15][i],depthWrite:false});
 for(const[y,rx]of[[.02,-1],[HT-.02,1]]){const m=new T.Mesh(geo,mat);m.scale.y=S/HT;m.rotation.x=rx*Math.PI/2;m.position.set(cx,y,cz);lvG.add(m)}
 for(const[p,o]of D4)if(!pas(c+p,r+o)){const m=new T.Mesh(geo,mat);m.position.set(cx+p*S*.49,HT/2,cz-o*S*.49);m.rotation.y=Math.atan2(-p,o);lvG.add(m)}}}
 function tnSwap(k){ritualStop();whStop();es.s=0;es.t=6;if(E)E.visible=false;buildLevel(k)}
@@ -344,8 +343,7 @@ if(EV.on){EV.left-=dt;if(EV.on==='dark')pl.intensity=0;if(EV.on==='low')lvG.scal
 if((EV.t-=dt)<0&&GM.hunt<=0){if(!EV.deck.length)EV.deck=Object.keys(EVS).sort(()=>Math.random()-.5);EV.on=EV.deck.pop();EV.left=.1;EVS[EV.on]();EV.t=Math.max(12,28-EV.loop*8)+Math.random()*25}}
 function tnTick(){if(lvl==='tunnel'){const r=Math.floor(-P.z/S);$('lm-zone').textContent='THE TUNNEL';if(Math.abs(r-TN.at)>1)tnDraw(r);const far=Math.min(TN.len,r+10);TN.end.position.set(.5*S,HT/2,-far*S+.05);sc.fog.color.set(0);sc.background.set(0);sc.fog.near=2;sc.fog.far=32;
 if(!busy&&r>=TN.len-1)goLevel('main','S');else if(!busy&&r<1){const D=TN.D,d=Math.atan2(-D.a,D.b),lat=P.x-.5*S;tnSwap('main');P.x=(D.x-D.a*(D.L-1)+.5)*S+Math.cos(d)*lat;P.z=-(D.z-D.b*(D.L-1)+.5)*S-Math.sin(d)*lat;yaw+=d;ritualPlay()}return}
-if(TN.v&&!TN.v.paused)TN.v.pause();
-if(lvl!=='main'||!lvG||busy)return;if(TN.lv!==lvG){TN.lv=lvG;tnPassage()}const D=TN.D;if(!D)return;const cx=(D.x+.5)*S,cz=-(D.z+.5)*S,dx=P.x-cx,dz=P.z-cz;if(Math.hypot(dx,dz)<18&&TN.v.paused)TN.v.play().catch(()=>{});if(Math.floor(P.x/S)===D.x&&Math.floor(-P.z/S)===D.z&&dx*D.a-dz*D.b>.2){const d=Math.atan2(-D.a,D.b),lat=dx*Math.cos(d)-dz*Math.sin(d);tnSwap('tunnel');P.x=.5*S+lat;P.z=-1.5*S;yaw-=d;tnDraw(1)}}
+if(lvl!=='main'||!lvG||busy)return;if(TN.lv!==lvG){TN.lv=lvG;tnPassage()}const D=TN.D;if(!D)return;const cx=(D.x+.5)*S,cz=-(D.z+.5)*S,dx=P.x-cx,dz=P.z-cz;if(Math.floor(P.x/S)===D.x&&Math.floor(-P.z/S)===D.z&&dx*D.a-dz*D.b>.2){const d=Math.atan2(-D.a,D.b),lat=dx*Math.cos(d)-dz*Math.sin(d);tnSwap('tunnel');P.x=.5*S+lat;P.z=-1.5*S;yaw-=d;tnDraw(1)}}
 function atTex(draw){const c=document.createElement('canvas');c.width=c.height=512;draw(c.getContext('2d'));return new T.CanvasTexture(c)}
 function atPlane(tex,w,h,o){return new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tex,transparent:true,opacity:o,depthWrite:false}))}
 function atFaces(){const s=[Math.floor(P.x/S),Math.floor(-P.z/S)],q=[s],seen={[s]:1},f=[];while(q.length&&q.length<900){const[x,z]=q.shift();for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const n=[x+a,z+b];if(!pas(n[0],n[1]))f.push({x:(x+.5+a*.49)*S,z:-(z+.5+b*.49)*S,r:Math.atan2(-a,b),cx:(x+.5)*S,cz:-(z+.5)*S});else if(!seen[n]){seen[n]=1;q.push(n)}}}return f}
